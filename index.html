@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINANZA JOVEN — Pitch Inversores</title>
+
+<!-- SVG filter para dissolve (Mullany) -->
+<svg style="position:absolute;width:0;height:0">
+  <defs>
+    <filter id="dissolve-filter">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" in="noise" result="mask"/>
+      <feComposite in="SourceGraphic" in2="mask" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+
+<style>
+/* ═══════════════════════════════════════
+   TOKENS — paleta intencionada para
+   síntesis y claridad cognitiva
+   ═══════════════════════════════════════ */
+:root{
+  --bg:       #F7F9F4;   /* blanco-verde suave */
+  --ink:      #1A2E1D;   /* verde bosque profundo */
+  --ink2:     #3D5A42;   /* verde medio */
+  --accent:   #18A558;   /* verde acción */
+  --amber:    #E8831A;   /* ámbar CTA */
+  --muted:    #8FA898;   /* texto secundario */
+  --card-bg:  #FFFFFF;
+  --dark:     #111D14;   /* casi-negro verdoso */
+  --white:    #FFFFFF;
+  --border:   rgba(26,46,29,.1);
+
+  --f-display: 'Fraunces', Georgia, serif;
+  --f-body:    'DM Sans', system-ui, sans-serif;
+
+  --ease: cubic-bezier(.4,0,.2,1);
+}
+
+/* ═══════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@400;500;700&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--f-body);background:var(--bg);color:var(--ink);overflow-x:hidden}
+
+/* ═══════════════════════════════════════
+   NAV POR FASES — tiras laterales
+   ═══════════════════════════════════════ */
+.sidenav{
+  position:fixed;left:1.75rem;top:50%;transform:translateY(-50%);
+  z-index:200;display:flex;flex-direction:column;gap:.6rem;
+}
+.sn-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--border);border:none;cursor:pointer;
+  transition:background .3s,transform .3s,height .3s;
+}
+.sn-dot.active{background:var(--accent);transform:scale(1.5)}
+@media(max-width:640px){.sidenav{display:none}}
+
+/* ═══════════════════════════════════════
+   SECCIONES BASE — 1 mensaje por pantalla
+   ═══════════════════════════════════════ */
+.page{
+  position:relative;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:5rem 2rem 4rem;overflow:hidden;
+}
+.phase-tag{
+  position:absolute;top:1.75rem;left:50%;transform:translateX(-50%);
+  font-family:var(--f-body);font-size:.65rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted);
+}
+
+/* ══════════════════════════════════════════════════
+   PÁGINA 1 · HOOK (8%)
+   Efecto all-but-me: blur en todas las cards
+   excepto la que recibe el hover
+   ══════════════════════════════════════════════════ */
+#p1{background:var(--dark);flex-direction:column;gap:2.5rem;text-align:center}
+#p1 .phase-tag{color:rgba(255,255,255,.3)}
+
+.hook-eyebrow{
+  font-size:.72rem;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--accent);margin-bottom:.6rem;
+}
+.hook-q{
+  font-family:var(--f-display);
+  font-size:clamp(2rem,6vw,4.5rem);
+  color:var(--white);line-height:1.1;max-width:700px;
+  font-style:italic;
+}
+.hook-q strong{color:var(--accent);font-style:normal}
+
+/* all-but-me grid */
+.abm-grid{
+  display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;
+  max-width:780px;
+}
+.abm-grid:hover .abm-card{
+  filter:blur(4px) brightness(.4);
+  transform:scale(.94);
+}
+.abm-grid .abm-card:hover{
+  filter:none!important;transform:scale(1.08)!important;
+  box-shadow:0 24px 48px rgba(0,0,0,.5);
+}
+.abm-card{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:1rem;
+  padding:1.75rem 1.5rem;
+  min-width:160px;flex:1;
+  transition:filter .3s var(--ease),transform .3s var(--ease),box-shadow .3s;
+  cursor:default;
+}
+.abm-num{
+  font-family:var(--f-display);
+  font-size:2.6rem;font-weight:900;
+  color:var(--accent);line-height:1;
+}
+.abm-lbl{font-size:.75rem;color:rgba(255,255,255,.5);margin-top:.4rem;line-height:1.4}
+
+.scroll-cue{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(255,255,255,.25);
+  animation:cue 2.2s ease-in-out infinite;
+}
+.scroll-cue svg{width:16px;opacity:.4}
+@keyframes cue{0%,100%{transform:translateX(-50%) translateY(0)}
+               50%{transform:translateX(-50%) translateY(7px)}}
+
+/* ══════════════════════════════════════════════════
+   PÁGINA 2 · INTERÉS (17%)
+   Tarjeta-libro (Chris Smith): slide reveal al hover
+   ══════════════════════════════════════════════════ */
+#p2{background:var(--bg);flex-direction:column;gap:3rem}
+
+.section-hed{
+  font-family:var(--f-display);
+  font-size:clamp(1.6rem,4vw,2.8rem);
+  font-weight:900;line-height:1.1;
+  max-width:620px;text-align:center;
+}
+.section-hed em{font-style:normal;color:var(--accent)}
+
+.book-row{display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center}
+
+/* La tarjeta-libro */
+.bk{
+  width:240px;height:320px;position:relative;
+  border-radius:1.1rem;overflow:hidden;
+  cursor:pointer;flex-shrink:0;
+  box-shadow:0 8px 28px rgba(0,0,0,.12);
+}
+.bk-cover{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  justify-content:flex-end;padding:1.5rem;
+  transition:transform .55s var(--ease);
+  z-index:2;
+}
+.bk-cover-bg{
+  position:absolute;inset:0;
+  transition:transform .55s var(--ease);
+  z-index:1;
+}
+.bk-content{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  justify-content:center;padding:1.75rem;
+  z-index:0;
+}
+/* slide hacia arriba al hover */
+.bk:hover .bk-cover{transform:translateY(-100%)}
+.bk:hover .bk-cover-bg{transform:translateY(-100%)}
+
+.bk-icon{font-size:2.8rem;margin-bottom:.75rem;position:relative;z-index:3}
+.bk-title{font-size:1rem;font-weight:700;color:#fff;position:relative;z-index:3}
+.bk-tag{
+  display:inline-block;
+  font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:.2rem .65rem;border-radius:999px;
+  background:rgba(255,255,255,.18);color:#fff;margin-bottom:.6rem;
+}
+.bk-body{font-size:.82rem;line-height:1.5;color:var(--ink)}
+.bk-body strong{color:var(--accent)}
+
+/* hint */
+.hint{font-size:.7rem;color:var(--muted);text-align:center;letter-spacing:.06em}
+
+/* ══════════════════════════════════════════════════
+   PÁGINA 3 · DESEO (33%)
+   Abubaker Saeed: flip + líneas radiales al hover
+   ══════════════════════════════════════════════════ */
+#p3{background:var(--ink);flex-direction:column;gap:2.5rem}
+#p3 .phase-tag{color:rgba(255,255,255,.3)}
+#p3 .section-hed{color:var(--white)}
+#p3 .section-hed em{color:var(--accent)}
+
+.desire-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:1.25rem;max-width:860px;width:100%;
+  position:relative;
+}
+
+/* líneas radiales */
+.desire-grid::after{
+  content:'';pointer-events:none;
+  position:absolute;inset:0;border-radius:1rem;
+  background:
+    radial-gradient(circle at var(--mx,50%) var(--my,50%),
+      rgba(24,165,88,.15) 0%, transparent 55%);
+  transition:opacity .3s;opacity:0;
+}
+.desire-grid.lit::after{opacity:1}
+
+.fc{height:220px;perspective:700px;cursor:pointer}
+.fc-inner{
+  width:100%;height:100%;position:relative;
+  transform-style:preserve-3d;
+  transition:transform .55s var(--ease);
+}
+.fc:hover .fc-inner{transform:rotateY(180deg)}
+.fc-f,.fc-b{
+  position:absolute;inset:0;border-radius:1rem;
+  backface-visibility:hidden;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:1.5rem;text-align:center;
+}
+.fc-f{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.fc-f .fi{font-size:2.2rem;margin-bottom:.6rem}
+.fc-f h4{font-size:.95rem;font-weight:700;color:#fff;line-height:1.3}
+.fc-b{
+  background:var(--accent);color:var(--dark);
+  transform:rotateY(180deg);
+}
+.fc-b p{font-size:.82rem;font-weight:500;line-height:1.5}
+
+/* moat minimalista */
+.moat{
+  max-width:860px;width:100%;
+  display:flex;gap:0;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:1rem;overflow:hidden;
+}
+.moat-col{
+  flex:1;padding:1.5rem;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+.moat-col:last-child{border-right:none}
+.moat-col .mc-icon{font-size:1.4rem;margin-bottom:.5rem}
+.moat-col h5{font-size:.78rem;font-weight:700;color:var(--accent);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.08em}
+.moat-col p{font-size:.75rem;color:rgba(255,255,255,.5);line-height:1.45}
+@media(max-width:640px){.moat{flex-direction:column}}
+
+/* ══════════════════════════════════════════════════
+   PÁGINA 4 · ACCIÓN (25%)
+   Madison Dickson: pila de cartas, click voltea y baraja
+   ══════════════════════════════════════════════════ */
+#p4{
+  background:linear-gradient(150deg,#EEF4EC 0%,#D9EDE0 100%);
+  flex-direction:column;gap:3rem;
+}
+
+.mkt-layout{
+  display:flex;gap:3rem;align-items:flex-start;
+  flex-wrap:wrap;justify-content:center;
+  max-width:900px;width:100%;
+}
+
+/* pila de cartas */
+.deck-wrap{display:flex;flex-direction:column;align-items:center;gap:.75rem}
+.deck{position:relative;width:280px;height:360px}
+
+.dc{
+  position:absolute;
+  width:260px;height:340px;
+  border-radius:1.25rem;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:2rem;text-align:center;
+  cursor:pointer;
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 8px 32px rgba(0,0,0,.1);
+  transition:transform .5s var(--ease),opacity .4s;
+  backface-visibility:hidden;
+  user-select:none;
+}
+.dc:nth-child(1){background:#c8dfc8;top:16px;left:16px;transform:rotate(-5deg);z-index:1}
+.dc:nth-child(2){background:#ddeedd;top:8px;left:8px;transform:rotate(-2deg);z-index:2}
+.dc:nth-child(3){background:#f0faf0;top:0;left:0;transform:rotate(1deg);z-index:3}
+
+.dc.is-flipping{animation:flipout .55s var(--ease) forwards}
+@keyframes flipout{
+  0%{transform:rotate(1deg) scale(1);opacity:1}
+  50%{transform:rotate(1deg) translateY(-40px) scale(.88) rotateY(90deg);opacity:.5}
+  100%{transform:rotate(1deg) translateY(0) scale(.88) rotateY(180deg);opacity:0}
+}
+
+.dc-label{
+  font-size:.65rem;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent);margin-bottom:.6rem;
+}
+.dc-num{
+  font-family:var(--f-display);font-size:2.8rem;font-weight:900;
+  color:var(--ink);line-height:1;
+}
+.dc-desc{font-size:.78rem;color:var(--ink2);margin-top:.6rem;line-height:1.45}
+
+.deck-note{
+  font-size:.68rem;color:var(--muted);letter-spacing:.06em;
+  text-align:center;
+}
+
+/* roadmap lateral */
+.rm{flex:1;min-width:220px}
+.rm h3{
+  font-family:var(--f-display);
+  font-size:1.2rem;font-weight:700;color:var(--ink);margin-bottom:1.25rem;
+}
+.rm-steps{display:flex;flex-direction:column;gap:.9rem}
+.rm-row{display:flex;gap:.85rem;align-items:flex-start}
+.rm-dot{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  background:rgba(24,165,88,.12);border:2px solid var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.65rem;font-weight:700;color:var(--accent);
+}
+.rm-txt h5{font-size:.88rem;font-weight:700;color:var(--ink)}
+.rm-txt p{font-size:.75rem;color:var(--ink2);line-height:1.4}
+
+/* CTA */
+.cta{
+  background:var(--amber);border-radius:1.25rem;
+  padding:2rem 2.5rem;max-width:900px;width:100%;
+  display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;
+}
+.cta h3{
+  font-family:var(--f-display);font-size:1.3rem;font-weight:900;
+  color:var(--dark);flex:1;min-width:200px;line-height:1.2;
+}
+.cta-btn{
+  background:var(--dark);color:var(--white);
+  border:none;border-radius:.75rem;
+  padding:.85rem 1.8rem;font-family:var(--f-body);
+  font-weight:700;font-size:.9rem;cursor:pointer;
+  transition:transform .2s,box-shadow .2s;
+  text-decoration:none;display:inline-block;white-space:nowrap;
+}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+
+/* ══════════════════════════════════════════════════
+   PÁGINA 5 · CIERRE (17%)
+   Michael Mullany: dissolve SVG entre mensajes
+   ══════════════════════════════════════════════════ */
+#p5{background:var(--dark);flex-direction:column;gap:2.5rem}
+#p5 .phase-tag{color:rgba(255,255,255,.3)}
+
+/* simulador */
+.sim-box{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:1.5rem;padding:2.25rem;
+  max-width:620px;width:100%;
+}
+.sim-box h3{
+  font-family:var(--f-display);font-size:1.2rem;
+  color:var(--white);margin-bottom:.25rem;
+}
+.sim-box .sim-sub{font-size:.78rem;color:rgba(255,255,255,.4);margin-bottom:1.75rem}
+
+.sim-controls{
+  display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;
+  margin-bottom:1.75rem;
+}
+.sf label{
+  display:block;font-size:.65rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:.35rem;
+}
+.sf input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.sf .sv{font-size:1.15rem;font-weight:700;color:#fff;margin-top:.2rem}
+
+.sim-result{
+  text-align:center;padding:1.75rem;
+  background:linear-gradient(135deg,#0F6E38,var(--accent));
+  border-radius:1rem;transition:all .4s;
+}
+.sr-lbl{font-size:.65rem;font-weight:700;letter-spacing:.14em;
+        text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:.3rem}
+.sr-num{
+  font-family:var(--f-display);font-size:3rem;font-weight:900;
+  color:#fff;line-height:1;
+}
+.sr-sub{font-size:.75rem;color:rgba(255,255,255,.6);margin-top:.3rem}
+
+/* dissolve slides */
+.diss-wrap{
+  max-width:620px;width:100%;
+  border-radius:1.25rem;overflow:hidden;
+  position:relative;
+}
+.diss-stage{
+  position:relative;height:130px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:1.25rem;
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.diss-slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:.6rem;padding:1.5rem 2rem;
+  opacity:0;
+  transition:opacity .8s ease;
+}
+.diss-slide.on{opacity:1}
+.diss-emoji{font-size:1.8rem;line-height:1}
+.diss-text{
+  font-family:var(--f-display);font-size:1.05rem;
+  font-weight:700;color:#fff;text-align:center;line-height:1.3;
+}
+.diss-dots{
+  display:flex;gap:.4rem;justify-content:center;margin-top:.9rem;
+}
+.diss-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:rgba(255,255,255,.2);
+  transition:background .3s;
+}
+.diss-dot.on{background:var(--accent)}
+
+/* firma cierre */
+.close-sig{
+  text-align:center;
+  border-top:1px solid rgba(255,255,255,.08);
+  padding-top:1.5rem;
+  max-width:620px;width:100%;
+}
+.close-sig p{font-size:.78rem;color:rgba(255,255,255,.35)}
+.close-sig strong{color:var(--accent)}
+
+/* ══════════════════════════════════════════════════
+   PÁGINA 6 · GUION COMPLETO
+   Cuatro esquinas: imagen que se separa en 4 al hover
+   ══════════════════════════════════════════════════ */
+#p6{background:var(--bg);flex-direction:column;gap:2.5rem}
+
+.guion-cols{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:1.25rem;max-width:960px;width:100%;
+}
+
+/* tarjeta de guion con esquinas */
+.gc{
+  position:relative;
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:1.25rem;
+  overflow:hidden;
+  box-shadow:0 4px 20px rgba(0,0,0,.05);
+  padding:2rem 1.75rem;
+  transition:box-shadow .3s;
+}
+.gc:hover{box-shadow:0 12px 40px rgba(0,0,0,.1)}
+
+/* las 4 esquinas */
+.gc .qc{
+  position:absolute;width:44px;height:44px;
+  background:var(--accent);opacity:.1;
+  transition:transform .4s var(--ease),opacity .4s;
+  border-radius:4px;
+}
+.gc:hover .qc{opacity:.22}
+.gc .qc.tl{top:0;left:0;border-radius:0 0 1rem 0;transform-origin:top left}
+.gc .qc.tr{top:0;right:0;border-radius:0 0 0 1rem;transform-origin:top right}
+.gc .qc.bl{bottom:0;left:0;border-radius:0 1rem 0 0;transform-origin:bottom left}
+.gc .qc.br{bottom:0;right:0;border-radius:1rem 0 0 0;transform-origin:bottom right}
+.gc:hover .qc.tl{transform:translate(-8px,-8px) scale(1.15)}
+.gc:hover .qc.tr{transform:translate(8px,-8px) scale(1.15)}
+.gc:hover .qc.bl{transform:translate(-8px,8px) scale(1.15)}
+.gc:hover .qc.br{transform:translate(8px,8px) scale(1.15)}
+
+.gc-phase{
+  font-size:.62rem;font-weight:700;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--accent);margin-bottom:.35rem;
+}
+.gc-title{
+  font-family:var(--f-display);font-size:1.05rem;font-weight:700;
+  color:var(--ink);margin-bottom:.25rem;line-height:1.2;
+}
+.gc-time{font-size:.7rem;color:var(--muted);margin-bottom:.75rem}
+.gc-body{font-size:.82rem;line-height:1.55;color:var(--ink2)}
+.gc-body strong{color:var(--ink);font-weight:700}
+
+/* tarjeta mejoras — variante oscura */
+.gc.dark{background:var(--ink);border-color:transparent}
+.gc.dark .gc-phase{color:var(--accent)}
+.gc.dark .gc-title{color:#fff}
+.gc.dark .gc-body{color:rgba(255,255,255,.65)}
+.gc.dark .gc-body strong{color:var(--accent)}
+.gc.dark .qc{background:var(--accent)}
+
+/* ═══════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════ */
+footer{
+  background:var(--dark);color:rgba(255,255,255,.25);
+  text-align:center;padding:1.5rem 2rem;font-size:.72rem;
+  border-top:1px solid rgba(255,255,255,.05);
+}
+
+/* ═══════════════════════════════════════
+   UTIL
+   ═══════════════════════════════════════ */
+.badge{
+  display:inline-block;
+  background:rgba(24,165,88,.12);border:1px solid rgba(24,165,88,.3);
+  color:var(--accent);border-radius:999px;
+  padding:.2rem .85rem;font-size:.65rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem;
+}
+.badge-amber{
+  background:rgba(232,131,26,.12);border-color:rgba(232,131,26,.3);
+  color:var(--amber);
+}
+@media(max-width:640px){
+  .sim-controls{grid-template-columns:1fr}
+  .mkt-layout{flex-direction:column;align-items:center}
+  .cta{flex-direction:column;text-align:center}
+  .book-row{flex-direction:column;align-items:center}
+  .moat{flex-direction:column}
+  .deck-wrap{width:100%}
+  .deck{margin:0 auto}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ── SIDENAV ── -->
+<nav class="sidenav">
+  <button class="sn-dot active" onclick="goto('p1')" title="Hook"></button>
+  <button class="sn-dot" onclick="goto('p2')" title="Interés"></button>
+  <button class="sn-dot" onclick="goto('p3')" title="Deseo"></button>
+  <button class="sn-dot" onclick="goto('p4')" title="Acción"></button>
+  <button class="sn-dot" onclick="goto('p5')" title="Cierre"></button>
+  <button class="sn-dot" onclick="goto('p6')" title="Guion"></button>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     PÁGINA 1 · HOOK · 8% · ~14 seg
+     All-but-me blur
+════════════════════════════════════════════════ -->
+<section class="page" id="p1">
+  <span class="phase-tag">Hook · 8% · ~14 seg</span>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:2rem;max-width:820px">
+    <p class="hook-eyebrow">FINANZA JOVEN · Pitch para Inversores</p>
+    <h1 class="hook-q">
+      "¿Cuánto gastaste esta semana<br>y <strong>en qué, exactamente</strong>?"
+    </h1>
+    <p style="font-size:.9rem;color:rgba(255,255,255,.45);max-width:480px;text-align:center;line-height:1.6">
+      Si no sabes la respuesta, formas parte del problema que vamos a resolver.
+    </p>
+
+    <div class="abm-grid">
+      <div class="abm-card">
+        <div class="abm-num">72%</div>
+        <div class="abm-lbl">jóvenes peruanos sin metas financieras</div>
+      </div>
+      <div class="abm-card">
+        <div class="abm-num">41%</div>
+        <div class="abm-lbl">endeudados de forma informal</div>
+      </div>
+      <div class="abm-card">
+        <div class="abm-num">28%</div>
+        <div class="abm-lbl">lleva algún registro de sus gastos</div>
+      </div>
+      <div class="abm-card">
+        <div class="abm-num">5.6M</div>
+        <div class="abm-lbl">jóvenes 18-29 años en Perú (INEI 2025)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-cue">
+    scroll
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     PÁGINA 2 · INTERÉS · 17% · ~30 seg
+     Tarjeta-libro slide reveal
+════════════════════════════════════════════════ -->
+<section class="page" id="p2">
+  <span class="phase-tag" style="color:var(--muted)">Interés · 17% · ~30 seg</span>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:2.5rem;max-width:860px;width:100%">
+    <div style="text-align:center">
+      <span class="badge">El problema</span>
+      <h2 class="section-hed">
+        Nadie les enseñó.<br>El sistema los <em>ignoró</em>.
+      </h2>
+    </div>
+
+    <p class="hint">↕ Pasa el cursor para abrir la tarjeta</p>
+
+    <div class="book-row">
+
+      <!-- LIBRO 1 -->
+      <div class="bk" tabindex="0">
+        <div class="bk-cover-bg" style="background:#1A3C2B"></div>
+        <div class="bk-cover" style="background:linear-gradient(160deg,#1A3C2B,#0D2018)">
+          <div class="bk-icon">📉</div>
+          <div class="bk-title">El dolor</div>
+        </div>
+        <div class="bk-content" style="background:#F0FAF4">
+          <span class="bk-tag" style="background:var(--accent)">Problema</span>
+          <p class="bk-body">Llegar a fin de mes sin saber en qué se fue el dinero, sin ahorros, sin plan.<br><strong>Porque nadie les enseñó.</strong></p>
+        </div>
+      </div>
+
+      <!-- LIBRO 2 -->
+      <div class="bk" tabindex="0">
+        <div class="bk-cover-bg" style="background:#0F3460"></div>
+        <div class="bk-cover" style="background:linear-gradient(160deg,#0F3460,#071829)">
+          <div class="bk-icon">💡</div>
+          <div class="bk-title">La solución</div>
+        </div>
+        <div class="bk-content" style="background:#EEF4FC">
+          <span class="bk-tag" style="background:#0F3460">Solución</span>
+          <p class="bk-body">Plataforma móvil con diagnóstico financiero, presupuesto automático y <strong>asesoría certificada en soles</strong>, adaptada al Perú real.</p>
+        </div>
+      </div>
+
+      <!-- LIBRO 3 -->
+      <div class="bk" tabindex="0">
+        <div class="bk-cover-bg" style="background:#5C2D0E"></div>
+        <div class="bk-cover" style="background:linear-gradient(160deg,#5C2D0E,#2E1507)">
+          <div class="bk-icon">🎯</div>
+          <div class="bk-title">El usuario</div>
+        </div>
+        <div class="bk-content" style="background:#FDF5EE">
+          <span class="bk-tag" style="background:var(--amber)">Perfil</span>
+          <p class="bk-body">18-30 años. Primer empleo o estudiante. Ingresos propios, <strong>sin hábitos financieros</strong>. Quiere metas concretas, sin jerga bancaria.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     PÁGINA 3 · DESEO · 33% · ~60 seg
+     Flip cards + líneas radiales (Abubaker Saeed)
+════════════════════════════════════════════════ -->
+<section class="page" id="p3">
+  <span class="phase-tag">Deseo · 33% · ~60 seg</span>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:2.5rem;max-width:860px;width:100%">
+    <div style="text-align:center">
+      <span class="badge">Por qué Finanza Joven</span>
+      <h2 class="section-hed">
+        Lo que los demás <em>no hacen</em>
+      </h2>
+    </div>
+
+    <p class="hint" style="color:rgba(255,255,255,.3)">↕ Hover para ver el diferenciador</p>
+
+    <div class="desire-grid" id="desireGrid">
+      <div class="fc" tabindex="0">
+        <div class="fc-inner">
+          <div class="fc-f"><div class="fi">📱</div><h4>Asesoría desde el celular</h4></div>
+          <div class="fc-b"><p>Videollamada con asesor certificado en minutos. Sin banco, sin cita, sin traje.</p></div>
+        </div>
+      </div>
+      <div class="fc" tabindex="0">
+        <div class="fc-inner">
+          <div class="fc-f"><div class="fi">🇵🇪</div><h4>Contexto 100% peruano</h4></div>
+          <div class="fc-b"><p>Soles, informalidad, costumbres locales. No somos Mint con bandera peruana.</p></div>
+        </div>
+      </div>
+      <div class="fc" tabindex="0">
+        <div class="fc-inner">
+          <div class="fc-f"><div class="fi">🔔</div><h4>Alertas antes de gastar</h4></div>
+          <div class="fc-b"><p>El seguimiento actúa antes de que el dinero se vaya — no después del daño.</p></div>
+        </div>
+      </div>
+      <div class="fc" tabindex="0">
+        <div class="fc-inner">
+          <div class="fc-f"><div class="fi">🆚</div><h4>vs. BCP · SBS · Mint</h4></div>
+          <div class="fc-b"><p>BCP educa a sus clientes. SBS informa sin acompañar. Mint no habla soles. Nosotros hacemos las tres cosas.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- moat -->
+    <div style="width:100%;max-width:860px;text-align:center">
+      <p style="font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:.85rem">3 barreras de entrada que se refuerzan</p>
+    </div>
+    <div class="moat">
+      <div class="moat-col">
+        <div class="mc-icon">🗄️</div>
+        <h5>Datos propios</h5>
+        <p>Cada diagnóstico entrena el modelo. A más usuarios, mejores recomendaciones. No se copia.</p>
+      </div>
+      <div class="moat-col">
+        <div class="mc-icon">🤝</div>
+        <h5>Red certificada</h5>
+        <p>Asesores con contexto peruano real. Construirla toma tiempo que el dinero no acelera.</p>
+      </div>
+      <div class="moat-col">
+        <div class="mc-icon">🔒</div>
+        <h5>Hábito instalado</h5>
+        <p>3 meses de historial = costo de cambio alto. El usuario no migra y pierde su progreso.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     PÁGINA 4 · ACCIÓN · 25% · ~45 seg
+     Madison Dickson: pila de cartas barajables
+════════════════════════════════════════════════ -->
+<section class="page" id="p4">
+  <span class="phase-tag" style="color:var(--muted)">Acción · 25% · ~45 seg</span>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:2.5rem;max-width:900px;width:100%">
+    <div style="text-align:center">
+      <span class="badge badge-amber">El mercado</span>
+      <h2 class="section-hed">
+        S/ 1,000M de mercado.<br><em style="color:var(--amber)">Capturamos el 1%.</em>
+      </h2>
+    </div>
+
+    <div class="mkt-layout">
+      <!-- Pila -->
+      <div class="deck-wrap">
+        <div class="deck" id="deck">
+          <div class="dc" data-i="0">
+            <span class="dc-label">SOM · Año 1–2</span>
+            <div class="dc-num">S/ 4M</div>
+            <div class="dc-desc">22,000 usuarios de pago · 1% del SAM · ingresos recurrentes</div>
+          </div>
+          <div class="dc" data-i="1">
+            <span class="dc-label">SAM · Alcanzable</span>
+            <div class="dc-num">S/ 400M</div>
+            <div class="dc-desc">2.2M jóvenes bancarizados + digitalizados</div>
+          </div>
+          <div class="dc" data-i="2">
+            <span class="dc-label">TAM · Total Perú</span>
+            <div class="dc-num">S/ 1,000M</div>
+            <div class="dc-desc">5.6M jóvenes 18-29 años · S/ 15/mes freemium</div>
+          </div>
+        </div>
+        <p class="deck-note">↑ Clic en la carta para profundizar</p>
+      </div>
+
+      <!-- Roadmap -->
+      <div class="rm">
+        <h3>Roadmap</h3>
+        <div class="rm-steps">
+          <div class="rm-row">
+            <div class="rm-dot">M1</div>
+            <div class="rm-txt"><h5>MVP</h5><p>Diagnóstico + presupuesto · React Native + Node.js</p></div>
+          </div>
+          <div class="rm-row">
+            <div class="rm-dot">M6</div>
+            <div class="rm-txt"><h5>Beta cerrada</h5><p>Red inicial de asesores certificados</p></div>
+          </div>
+          <div class="rm-row">
+            <div class="rm-dot">M8</div>
+            <div class="rm-txt"><h5>Piloto — 200 usuarios</h5><p>Datos reales · ajustes iterativos</p></div>
+          </div>
+          <div class="rm-row">
+            <div class="rm-dot">M9</div>
+            <div class="rm-txt"><h5>Lanzamiento oficial</h5><p>App pública iOS + Android · freemium activo</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <h3>¿Listos para ordenar el dinero de una generación?</h3>
+      <a class="cta-btn" href="#p5">Ver el simulador →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     PÁGINA 5 · CIERRE · 17% · ~30 seg
+     Simulador + dissolve SVG (Mullany)
+════════════════════════════════════════════════ -->
+<section class="page" id="p5">
+  <span class="phase-tag">Cierre · 17% · ~30 seg</span>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:2rem;max-width:620px;width:100%">
+    <div style="text-align:center">
+      <span class="badge">Demo viva</span>
+      <h2 class="section-hed" style="color:#fff">
+        Así se ve el futuro<br><em>de sus finanzas</em>
+      </h2>
+    </div>
+
+    <!-- simulador -->
+    <div class="sim-box">
+      <h3>Simulador de ahorro</h3>
+      <p class="sim-sub">Interés compuesto · ajusta y ve el resultado en tiempo real</p>
+      <div class="sim-controls">
+        <div class="sf">
+          <label>Ahorro mensual (S/)</label>
+          <input type="range" id="sm" min="50" max="1000" value="200" step="10">
+          <div class="sv">S/ <span id="smv">200</span></div>
+        </div>
+        <div class="sf">
+          <label>Años</label>
+          <input type="range" id="sy" min="1" max="30" value="5">
+          <div class="sv"><span id="syv">5</span> años</div>
+        </div>
+        <div class="sf">
+          <label>Rendimiento anual (%)</label>
+          <input type="range" id="sr" min="1" max="20" value="8">
+          <div class="sv"><span id="srv">8</span>%</div>
+        </div>
+        <div class="sf" style="display:flex;flex-direction:column;justify-content:center">
+          <label>Tu aporte total</label>
+          <div class="sv" style="color:rgba(255,255,255,.4);font-size:1rem">S/ <span id="stotal">12,000</span></div>
+        </div>
+      </div>
+      <div class="sim-result">
+        <div class="sr-lbl">Capital acumulado</div>
+        <div class="sr-num" id="srnum">S/ 14,693</div>
+        <div class="sr-sub" id="srsub">+S/ 2,693 en intereses</div>
+      </div>
+    </div>
+
+    <!-- dissolve -->
+    <div class="diss-wrap">
+      <div class="diss-stage" id="diss">
+        <div class="diss-slide on">
+          <div class="diss-emoji">🌱</div>
+          <div class="diss-text">Finanza Joven no vende cursos.<br>Instala hábitos que duran toda la vida.</div>
+        </div>
+        <div class="diss-slide">
+          <div class="diss-emoji">📊</div>
+          <div class="diss-text">22,000 usuarios · S/ 4M recurrentes<br>con solo el 1% del mercado.</div>
+        </div>
+        <div class="diss-slide">
+          <div class="diss-emoji">🇵🇪</div>
+          <div class="diss-text">La primera plataforma 100% peruana<br>de asesoría financiera para jóvenes.</div>
+        </div>
+        <div class="diss-slide">
+          <div class="diss-emoji">🤝</div>
+          <div class="diss-text">Inviertan en ordenar el dinero<br>de una generación entera.</div>
+        </div>
+      </div>
+      <div class="diss-dots" id="dissDots">
+        <div class="diss-dot on"></div>
+        <div class="diss-dot"></div>
+        <div class="diss-dot"></div>
+        <div class="diss-dot"></div>
+      </div>
+    </div>
+
+    <div class="close-sig">
+      <p>Sheyla Brigeit Barrazueta Mendoza · <strong>u20223712@utp.edu.pe</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     PÁGINA 6 · GUION COMPLETO
+     4 esquinas separadas al hover
+════════════════════════════════════════════════ -->
+<section class="page" id="p6">
+  <span class="phase-tag" style="color:var(--muted)">Guion completo · 3 minutos</span>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:2rem;max-width:960px;width:100%">
+    <div style="text-align:center">
+      <span class="badge">Referencia de presentación</span>
+      <h2 class="section-hed">Guion AIDA+Close</h2>
+    </div>
+
+    <div class="guion-cols">
+
+      <div class="gc">
+        <div class="qc tl"></div><div class="qc tr"></div>
+        <div class="qc bl"></div><div class="qc br"></div>
+        <p class="gc-phase">Hook · 8%</p>
+        <h4 class="gc-title">La pregunta que incomoda</h4>
+        <p class="gc-time">⏱ ~14 seg</p>
+        <p class="gc-body">"¿Cuánto gastaste esta semana y en qué exactamente?" Si no saben la respuesta exacta, son parte del 72% de jóvenes peruanos sin metas. Hoy les presento <strong>Finanza Joven</strong>."</p>
+      </div>
+
+      <div class="gc">
+        <div class="qc tl"></div><div class="qc tr"></div>
+        <div class="qc bl"></div><div class="qc br"></div>
+        <p class="gc-phase">Interés · 17%</p>
+        <h4 class="gc-title">El problema tiene cara y número</h4>
+        <p class="gc-time">⏱ ~30 seg</p>
+        <p class="gc-body">5.6 millones de jóvenes. 41% endeudados informalmente. Solo 28% registra sus gastos. No es pereza — <strong>nadie les enseñó</strong>. El sistema financiero los ignoró. Nosotros no.</p>
+      </div>
+
+      <div class="gc">
+        <div class="qc tl"></div><div class="qc tr"></div>
+        <div class="qc bl"></div><div class="qc br"></div>
+        <p class="gc-phase">Deseo · 33%</p>
+        <h4 class="gc-title">Lo que los demás no dan</h4>
+        <p class="gc-time">⏱ ~60 seg</p>
+        <p class="gc-body">Plataforma móvil con diagnóstico personalizado, presupuesto automático, alertas inteligentes y asesoría con certificados — todo en soles, adaptado al Perú. El BCP educa a sus clientes. La SBS informa sin acompañar. Mint no habla soles. <strong>Nosotros hacemos las tres cosas.</strong></p>
+      </div>
+
+      <div class="gc">
+        <div class="qc tl"></div><div class="qc tr"></div>
+        <div class="qc bl"></div><div class="qc br"></div>
+        <p class="gc-phase">Acción · 25%</p>
+        <h4 class="gc-title">Los números que justifican apostar</h4>
+        <p class="gc-time">⏱ ~45 seg</p>
+        <p class="gc-body">TAM S/ 1,000M · SAM S/ 400M con 2.2M jóvenes digitalizados. Apuntamos al 1%: <strong>22,000 usuarios · S/ 4M recurrentes en 2 años</strong>. Piloto mes 8. Lanzamiento mes 9. La inversión de hoy hace posible ese piloto.</p>
+      </div>
+
+      <div class="gc">
+        <div class="qc tl"></div><div class="qc tr"></div>
+        <div class="qc bl"></div><div class="qc br"></div>
+        <p class="gc-phase">Cierre · 17%</p>
+        <h4 class="gc-title">La misma pregunta, otra respuesta</h4>
+        <p class="gc-time">⏱ ~30 seg</p>
+        <p class="gc-body">"¿Cuánto gastaste esta semana?" — Si ustedes tampoco lo saben a ciencia cierta, imaginen al joven en su primer trabajo. <strong>Finanza Joven le da la respuesta y el plan.</strong> Inviertan en ordenar el dinero de una generación."</p>
+      </div>
+
+      <div class="gc dark">
+        <div class="qc tl"></div><div class="qc tr"></div>
+        <div class="qc bl"></div><div class="qc br"></div>
+        <p class="gc-phase">3 mejoras · síntesis cognitiva</p>
+        <h4 class="gc-title">Principios aplicados</h4>
+        <p class="gc-time" style="color:rgba(255,255,255,.3)">Tufte · Mayer · Duarte</p>
+        <p class="gc-body">
+          <strong>① Un número por pantalla</strong> — cada página tiene una cifra dominante. Sin tablas, sin listas largas. (Mayer: reducir carga extrínseca).<br><br>
+          <strong>② Reveal progresivo</strong> — los efectos interactivos muestran solo lo necesario hasta que el usuario pide más. (Tufte: datos accionables).<br><br>
+          <strong>③ Bookend narrativo</strong> — Hook y Cierre comparten la misma pregunta. La idea-fuerza se planta y se cosecha. (Duarte: estructura espejo).
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  FINANZA JOVEN · Pitch Inversores · Sheyla Brigeit Barrazueta Mendoza · u20223712@utp.edu.pe ·
+  Infografía · Semana 14 · UTP 2026 · AIDA+Close
+</footer>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+/* ── goto ── */
+function goto(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+/* ── sidenav dots ── */
+const pages = document.querySelectorAll('.page');
+const dots  = document.querySelectorAll('.sn-dot');
+const obs   = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const i = Array.from(pages).indexOf(e.target);
+      dots.forEach((d,j)=>d.classList.toggle('active',i===j));
+    }
+  });
+},{threshold:.45});
+pages.forEach(p=>obs.observe(p));
+
+/* ── simulador ── */
+function fmt(n){return n.toLocaleString('es-PE',{minimumFractionDigits:0,maximumFractionDigits:0})}
+function calcSim(){
+  const m=+document.getElementById('sm').value;
+  const y=+document.getElementById('sy').value;
+  const r=+document.getElementById('sr').value/100/12;
+  const n=y*12;
+  document.getElementById('smv').textContent=fmt(m);
+  document.getElementById('syv').textContent=y;
+  document.getElementById('srv').textContent=document.getElementById('sr').value;
+  const total=m*n;
+  document.getElementById('stotal').textContent=fmt(total);
+  const fv=r===0?total:m*((Math.pow(1+r,n)-1)/r);
+  const gain=fv-total;
+  document.getElementById('srnum').textContent='S/ '+fmt(Math.round(fv));
+  document.getElementById('srsub').textContent='+S/ '+fmt(Math.round(gain))+' en intereses';
+}
+['sm','sy','sr'].forEach(id=>document.getElementById(id).addEventListener('input',calcSim));
+calcSim();
+
+/* ── dissolve slides ── */
+const slides=[...document.querySelectorAll('.diss-slide')];
+const ddots=[...document.querySelectorAll('.diss-dot')];
+let cur=0;
+setInterval(()=>{
+  slides[cur].classList.remove('on');
+  ddots[cur].classList.remove('on');
+  cur=(cur+1)%slides.length;
+  slides[cur].classList.add('on');
+  ddots[cur].classList.add('on');
+},3500);
+
+/* ── deck: pila de cartas barajable ── */
+const deck=document.getElementById('deck');
+function getCards(){return Array.from(deck.querySelectorAll('.dc'))}
+function setPositions(cards){
+  cards.forEach((c,i)=>{
+    c.style.transition='transform .4s cubic-bezier(.4,0,.2,1), opacity .4s';
+    if(i===0){c.style.top='16px';c.style.left='16px';c.style.zIndex=1;c.style.transform='rotate(-5deg)';c.style.opacity='.85'}
+    else if(i===1){c.style.top='8px';c.style.left='8px';c.style.zIndex=2;c.style.transform='rotate(-2deg)';c.style.opacity='.92'}
+    else{c.style.top='0';c.style.left='0';c.style.zIndex=3;c.style.transform='rotate(1deg)';c.style.opacity='1'}
+  });
+}
+deck.addEventListener('click',()=>{
+  const cards=getCards();
+  const top=cards[2];
+  top.classList.add('is-flipping');
+  setTimeout(()=>{
+    top.classList.remove('is-flipping');
+    deck.removeChild(top);
+    deck.insertBefore(top,cards[0]);
+    setPositions(getCards());
+  },550);
+});
+setPositions(getCards());
+
+/* ── desire grid: líneas radiales ── */
+const dg=document.getElementById('desireGrid');
+dg.addEventListener('mousemove',e=>{
+  const r=dg.getBoundingClientRect();
+  dg.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+  dg.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+  dg.classList.add('lit');
+});
+dg.addEventListener('mouseleave',()=>dg.classList.remove('lit'));
+
+/* ── book cards accesibilidad ── */
+document.querySelectorAll('.bk').forEach(c=>{
+  c.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' ')c.classList.toggle('open');
+  });
+});
+</script>
+</body>
+</html>
